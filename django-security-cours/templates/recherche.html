@@ -1,0 +1,264 @@
+{% extends 'home.html' %}
+
+{% block content %}
+<div class="container">
+    <h2>Rechercher un manga</h2>
+    
+    <!-- Formulaire de recherche -->
+    <div class="search-form">
+        <form method="GET" action="{% url 'recherche' %}">
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label for="search" class="filter-label">Nom du manga :</label>
+                    <input type="text" 
+                           id="search"
+                           name="search" 
+                           value="{{ search_query }}" 
+                           placeholder="Tapez le nom d'un manga..." 
+                           class="search-input">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="min_tomes" class="filter-label">Nombre minimum de tomes :</label>
+                    <input type="number" 
+                           id="min_tomes"
+                           name="min_tomes" 
+                           value="{{ min_tomes }}" 
+                           placeholder="Ex: 5" 
+                           min="1"
+                           class="tomes-input">
+                </div>
+            </div>
+            
+            <div class="search-actions">
+                <button type="submit" class="search-button">🔍 Rechercher</button>
+                {% if search_query or min_tomes %}
+                    <a href="{% url 'recherche' %}" class="clear-button">✕ Effacer tous les filtres</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+    
+    <!-- Résultats de la recherche -->
+    <div class="search-results">
+        {% if search_query or min_tomes %}
+            <p class="search-info">
+                {% if mangas %}
+                    {{ mangas|length }} manga(s) trouvé(s)
+                    {% if search_query %}pour "{{ search_query }}"{% endif %}
+                    {% if min_tomes %}avec au moins {{ min_tomes }} tome(s){% endif %}
+                {% else %}
+                    Aucun manga trouvé
+                    {% if search_query %}pour "{{ search_query }}"{% endif %}
+                    {% if min_tomes %}avec au moins {{ min_tomes }} tome(s){% endif %}
+                {% endif %}
+            </p>
+        {% else %}
+            <p class="search-info">Tous les mangas disponibles ({{ mangas|length }} au total)</p>
+        {% endif %}
+    </div>
+    
+    <div class="manga-list">
+        {% for manga in mangas %}
+            <div class="manga-item">
+                <a href="{% url 'details' manga.nom %}">{{ manga.nom }}</a>
+                <div class="manga-info">
+                    <span class="manga-price">{{ manga.prix }}€</span>
+                    <span class="manga-tomes">{{ manga.nombre_tome }} tome(s)</span>
+                </div>
+            </div>
+        {% empty %}
+            <div class="no-results">
+                <p>Aucun manga trouvé.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+/* Formulaire de recherche */
+.search-form {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.search-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.search-input, .tomes-input {
+    padding: 0.75rem;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    width: 100%;
+}
+
+.search-input:focus, .tomes-input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.search-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-button {
+    padding: 0.75rem 1.5rem;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.search-button:hover {
+    background: #0056b3;
+}
+
+.clear-button {
+    padding: 0.75rem 1rem;
+    background: #6c757d;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+.clear-button:hover {
+    background: #545b62;
+    color: white;
+}
+
+/* Informations de recherche */
+.search-results {
+    margin-bottom: 1.5rem;
+}
+
+.search-info {
+    padding: 0.75rem;
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+    border-radius: 4px;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Liste des mangas */
+.manga-list {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.manga-item {
+    padding: 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.manga-item:hover {
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.manga-item a {
+    text-decoration: none;
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.manga-item a:hover {
+    color: #007bff;
+}
+
+.manga-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.manga-price {
+    background: #28a745;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.manga-tomes {
+    background: #6c757d;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.no-results {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+    font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .search-filters {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .search-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-button, .clear-button {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .manga-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,259 @@
+{% extends 'home.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="historique-commandes">
+        <h1>📋 Mes Commandes</h1>
+        
+        {% if commandes %}
+            <div class="commandes-list">
+                {% for commande in commandes %}
+                <div class="commande-card">
+                    <div class="commande-header">
+                        <div class="commande-info">
+                            <h3>Commande {{ commande.numero_commande }}</h3>
+                            <p class="commande-date">{{ commande.date_commande|date:"d/m/Y à H:i" }}</p>
+                        </div>
+                        <div class="commande-status">
+                            <span class="status-badge status-{{ commande.statut }}">
+                                {{ commande.get_statut_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="commande-details">
+                        <div class="detail-row">
+                            <span class="label">Nombre de tomes :</span>
+                            <span class="value">{{ commande.total_tomes }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Prix total :</span>
+                            <span class="value price">{{ commande.total_prix }}€</span>
+                        </div>
+                    </div>
+                    
+                    <div class="commande-actions">
+                        <a href="{% url 'detail_commande' commande.id %}" class="btn-detail">
+                            📄 Voir le détail
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h3>Aucune commande trouvée</h3>
+                <p>Vous n'avez pas encore effectué de commande.</p>
+                <a href="{% url 'recherche' %}" class="btn-explorer">
+                    🛍️ Explorer le catalogue
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.historique-commandes {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+}
+
+.commandes-list {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+}
+
+.commande-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.commande-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.commande-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.commande-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+    font-size: 1.2rem;
+}
+
+.commande-date {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-confirmee {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-en_attente {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-expediee {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-livree {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-annulee {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.commande-details {
+    margin-bottom: 1rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.label {
+    font-weight: 500;
+    color: #555;
+}
+
+.value {
+    color: #333;
+    font-weight: 500;
+}
+
+.price {
+    color: #28a745;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.commande-actions {
+    text-align: center;
+}
+
+.btn-detail {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-detail:hover {
+    background: #0056b3;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 2rem;
+}
+
+.btn-explorer {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: #28a745;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-explorer:hover {
+    background: #218838;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .commandes-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .commande-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .commande-info {
+        text-align: center;
+    }
+    
+    .commande-status {
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
